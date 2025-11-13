@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi Siswa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f0f4f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      width: 90%;
+      max-width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    button {
+      background-color: #2a7cf7;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #155ed4;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .radio-group {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 10px;
+    }
+
+    label {
+      cursor: pointer;
+    }
+
+    .success {
+      color: green;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .error {
+      color: red;
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Halaman Login -->
+    <div id="loginPage">
+      <h2>Login Admin</h2>
+      <input type="text" id="username" placeholder="Username" />
+      <input type="password" id="password" placeholder="Password" />
+      <button onclick="login()">Konfirmasi</button>
+      <p id="loginMsg" class="error"></p>
+    </div>
+
+    <!-- Halaman Absensi -->
+    <div id="formPage" class="hidden">
+      <h2>Form Absensi</h2>
+      <input type="text" id="nama" placeholder="Nama Siswa" />
+      <input type="text" id="kelas" placeholder="Kelas" />
+      <input type="date" id="tanggal" />
+
+      <h3>Keterangan:</h3>
+      <div class="radio-group">
+        <label><input type="radio" name="keterangan" value="Hadir" /> Hadir</label>
+        <label><input type="radio" name="keterangan" value="Sakit" /> Sakit</label>
+        <label><input type="radio" name="keterangan" value="Izin" /> Izin</label>
+      </div>
+
+      <button onclick="kirimData()">Konfirmasi</button>
+      <p id="msg"></p>
+    </div>
+  </div>
+
+  <script>
+    // LOGIN PAGE
+    function login() {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+      const msg = document.getElementById("loginMsg");
+
+      if (user === "admin123" && pass === "admin123") {
+        document.getElementById("loginPage").classList.add("hidden");
+        document.getElementById("formPage").classList.remove("hidden");
+      } else {
+        msg.textContent = "Username atau password salah!";
+      }
+    }
+
+    // KIRIM DATA KE APPS SCRIPT
+    async function kirimData() {
+      const nama = document.getElementById("nama").value.trim();
+      const kelas = document.getElementById("kelas").value.trim();
+      const tanggal = document.getElementById("tanggal").value.trim();
+      const ketRadio = document.querySelector('input[name="keterangan"]:checked');
+      const msg = document.getElementById("msg");
+
+      if (!nama || !kelas || !tanggal || !ketRadio) {
+        msg.textContent = "❌ Mohon isi semua kolom!";
+        msg.className = "error";
+        return;
+      }
+
+      const data = {
+        "NAMA SISWA": nama,
+        "KELAS": kelas,
+        "TANGGAL": tanggal,
+        "KETERANGAN": ketRadio.value
+      };
+
+      try {
+        const response = await fetch("https://script.google.com/macros/s/AKfycby5KuoVllVtycXlyP6l4RYF_cEXCV2aZVLehZEdYt2H40f_cRyXrio-5N4ccxkMgfJW/exec", {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        msg.textContent = "✅ Data berhasil dikirim!";
+        msg.className = "success";
+
+        // Reset form
+        document.getElementById("nama").value = "";
+        document.getElementById("kelas").value = "";
+        document.getElementById("tanggal").value = "";
+        ketRadio.checked = false;
+
+      } catch (err) {
+        msg.textContent = "❌ Gagal mengirim data!";
+        msg.className = "error";
+      }
+    }
+  </script>
+</body>
+</html>
